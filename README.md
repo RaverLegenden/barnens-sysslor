@@ -11,6 +11,25 @@ En Home Assistant-integration för barnens sysslor, veckopeng och sparmål – g
 - **Föräldrakontroll med PIN-kod**: lägg till/ändra/ta bort sysslor, lägg till och byt namn på barn, ställ in veckopeng och sparmål, justera saldo, ångra bockar och byt PIN-kod.
 - Allt sköts från dashboarden – inga hjälpentiteter, automationer eller andra kort behövs.
 
+## Så ser det ut
+
+![Översikt: välj barn, sparmål, veckopeng, kategorier och dagens sysslor. Föräldrakontrollen är låst med PIN-kod.](docs/bilder/oversikt.png)
+
+**Föräldrakontrollen** – upplåst med nedräkning och Lås-knapp, ångra-läge och flikar för sysslor, barn, pengar och PIN. Ikonen gissas från namnet på sysslan, eller så väljer du en själv.
+
+![Föräldrakontrollen: lägg till syssla med ikonval](docs/bilder/foraldrakontroll.png)
+
+<table>
+<tr>
+<td width="50%"><b>Ändra eller ta bort</b> – sysslor, kategorier och veckokrav.<br><br><img src="docs/bilder/andra-och-ta-bort.png" alt="Ändra eller ta bort sysslor, kategorier och veckokrav"></td>
+<td width="50%"><b>Barn</b> – namn, färg, ikon, veckopeng och sparmål.<br><br><img src="docs/bilder/barn-och-veckopeng.png" alt="Inställningar per barn"></td>
+</tr>
+</table>
+
+**Pengar och historik** – justera saldo med en anteckning. Allt som händer syns i historiken.
+
+![Justera saldo och historik](docs/bilder/pengar-och-historik.png)
+
 ## Installation
 
 ### Med HACS (rekommenderas)
