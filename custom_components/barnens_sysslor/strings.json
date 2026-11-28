@@ -1,0 +1,23 @@
+{
+  "title": "Barnens Sysslor & Sparbössa",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Barnens Sysslor",
+        "description": "Sysslor, veckopeng och sparmål för barnen. PIN-koden är 1234 från början – byt den gärna här eller senare under fliken PIN i föräldrakontrollen. Barn kan också läggas till och ändras där.",
+        "data": {
+          "children": "Barnens namn (separera med komma)",
+          "pin": "PIN-kod för föräldrakontrollen (4–8 siffror, standard 1234)"
+        }
+      }
+    },
+    "error": {
+      "no_children": "Skriv minst ett namn",
+      "duplicate_children": "Två barn har samma namn",
+      "invalid_pin": "PIN-koden måste vara 4–8 siffror"
+    },
+    "abort": {
+      "single_instance_allowed": "Barnens Sysslor är redan installerad"
+    }
+  }
+}

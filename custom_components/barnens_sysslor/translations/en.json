@@ -1,0 +1,23 @@
+{
+  "title": "Kids' Chores & Piggy Bank",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kids' Chores",
+        "description": "Chores, weekly allowance and savings goals. The PIN is 1234 by default – change it here or later in the PIN tab of the admin card.",
+        "data": {
+          "children": "Children's names (comma separated)",
+          "pin": "Parent PIN (4–8 digits, default 1234)"
+        }
+      }
+    },
+    "error": {
+      "no_children": "Enter at least one name",
+      "duplicate_children": "Two children have the same name",
+      "invalid_pin": "The PIN must be 4–8 digits"
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured"
+    }
+  }
+}

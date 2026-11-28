@@ -1,0 +1,423 @@
+complete_chore:
+  name: Slutför syssla
+  description: Markerar en syssla som gjord idag och lägger till belöningen i barnets pott.
+  fields:
+    child_id:
+      name: Barn
+      required: true
+      example: alva
+      selector:
+        text:
+    chore_id:
+      name: Syssla ID
+      required: true
+      example: diskmaskin
+      selector:
+        text:
+    auto_approve:
+      name: Godkänn direkt
+      default: true
+      selector:
+        boolean:
+
+undo_chore:
+  name: Ångra syssla (vid fusk)
+  description: Tar bort dagens markering för en syssla och drar tillbaka beloppet från barnets pott.
+  fields:
+    child_id:
+      name: Barn
+      required: true
+      example: alva
+      selector:
+        text:
+    chore_id:
+      name: Syssla ID
+      required: true
+      example: diskmaskin
+      selector:
+        text:
+
+adjust_balance:
+  name: Justera saldo
+  description: Lägg till (+) eller dra ifrån (-) valfritt belopp i barnets pott.
+  fields:
+    child_id:
+      name: Barn
+      required: true
+      example: alva
+      selector:
+        text:
+    amount:
+      name: Belopp (kr)
+      required: true
+      example: -20
+      selector:
+        number:
+          min: -1000
+          max: 1000
+          mode: box
+    note:
+      name: Anteckning i historiken
+      default: Manuell justering
+      selector:
+        text:
+
+toggle_weekly_task:
+  name: Växla veckopengskrav
+  description: Bockar i eller ur ett av de fyra kraven för veckopengen.
+  fields:
+    child_id:
+      name: Barn
+      required: true
+      example: alva
+      selector:
+        text:
+    task_id:
+      name: Veckokrav-ID
+      required: true
+      example: gjort_laxan
+      selector:
+        text:
+
+payout_weekly:
+  name: Betala ut veckopeng
+  description: Betalar ut veckopengen om alla krav är uppfyllda. Kan bara göras från fredag (om inte force anges). Kraven låses tills söndagens nollställning.
+  fields:
+    child_id:
+      name: Barn
+      required: true
+      example: alva
+      selector:
+        text:
+    amount:
+      name: Belopp (kr)
+      description: Lämna tomt för barnets inställda veckopeng.
+      selector:
+        number:
+          min: 1
+          max: 1000
+          mode: box
+    force:
+      name: Betala ut oavsett veckodag
+      default: false
+      selector:
+        boolean:
+
+update_child:
+  name: Ändra barn
+  description: Ändra namn, färg, ikon, veckopeng och/eller sparmål för ett barn.
+  fields:
+    child_id:
+      name: Barn-ID
+      required: true
+      example: alva
+      selector:
+        text:
+    name:
+      name: Namn
+      selector:
+        text:
+    color:
+      name: Färg (hex)
+      example: "#f48fb1"
+      selector:
+        text:
+    icon:
+      name: Ikon
+      selector:
+        icon:
+    weekly_amount:
+      name: Veckopeng (kr)
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    goal_name:
+      name: Sparmål
+      selector:
+        text:
+    goal_target:
+      name: Målbelopp (kr)
+      selector:
+        number:
+          min: 1
+          max: 100000
+          mode: box
+
+add_child:
+  name: Lägg till barn
+  description: Lägger till ett barn. En sparbössa-sensor skapas automatiskt.
+  fields:
+    name:
+      name: Namn
+      required: true
+      example: Alva
+      selector:
+        text:
+    color:
+      name: Färg (hex)
+      selector:
+        text:
+    icon:
+      name: Ikon
+      selector:
+        icon:
+
+remove_child:
+  name: Ta bort barn
+  description: Tar bort ett barn, dess saldo, historik och sensor. Kan inte ångras.
+  fields:
+    child_id:
+      name: Barn-ID
+      required: true
+      selector:
+        text:
+
+reset_weekly:
+  name: Nollställ veckokraven
+  description: Nollställer veckokraven för båda barnen (sker automatiskt söndag 01:00).
+
+manage_chore:
+  name: Hantera syssla (Lägg till / Ta bort)
+  description: Skapar, uppdaterar eller tar bort en syssla i listan.
+  fields:
+    action:
+      name: Åtgärd
+      required: true
+      selector:
+        select:
+          options:
+            - label: Spara / Uppdatera
+              value: save
+            - label: Ta bort
+              value: delete
+    chore_id:
+      name: Syssla ID
+      required: true
+      example: badda_sang
+      selector:
+        text:
+    category:
+      name: Kategori-ID
+      description: Lämna tomt för första kategorin.
+      example: kok
+      selector:
+        text:
+    title:
+      name: Titel
+      example: Bädda sängen
+      selector:
+        text:
+    reward:
+      name: Belopp (kr)
+      example: 10
+      selector:
+        number:
+          min: 1
+          max: 500
+          mode: box
+    icon:
+      name: Ikon
+      default: mdi:check-circle
+      selector:
+        icon:
+
+set_goal:
+  name: Sätt sparmål
+  description: Ändra namn och målbelopp för ett barns sparmål.
+  fields:
+    child_id:
+      name: Barn
+      required: true
+      example: alva
+      selector:
+        text:
+    goal_name:
+      name: Namn på sparmål
+      required: true
+      example: Ny cykel
+      selector:
+        text:
+    goal_target:
+      name: Målbelopp (kr)
+      required: true
+      example: 500
+      selector:
+        number:
+          min: 1
+          max: 10000
+          mode: box
+
+reset_daily:
+  name: Nollställ dagens sysslor
+  description: Nollställer dagens avklarade sysslor för båda barnen (sker automatiskt kl 01:00).
+add_chore:
+  name: Lägg till syssla
+  description: Skapar en ny syssla. ID genereras automatiskt från namnet.
+  fields:
+    title:
+      name: Namn
+      required: true
+      example: Bädda sängen
+      selector:
+        text:
+    category:
+      name: Kategori-ID
+      description: Lämna tomt för första kategorin.
+      example: kok
+      selector:
+        text:
+    reward:
+      name: Belopp (kr)
+      required: true
+      example: 10
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    icon:
+      name: Ikon (valfri)
+      selector:
+        icon:
+
+update_chore:
+  name: Ändra syssla
+  description: Ändrar namn, kategori, pris eller ikon på en befintlig syssla.
+  fields:
+    chore_id:
+      name: Syssla ID
+      required: true
+      example: diskmaskin
+      selector:
+        text:
+    title:
+      name: Nytt namn
+      selector:
+        text:
+    category:
+      name: Kategori-ID
+      description: Lämna tomt för första kategorin.
+      example: kok
+      selector:
+        text:
+    reward:
+      name: Belopp (kr)
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    icon:
+      name: Ikon
+      selector:
+        icon:
+
+delete_chore:
+  name: Ta bort syssla
+  description: Tar bort en syssla permanent.
+  fields:
+    chore_id:
+      name: Syssla ID
+      required: true
+      selector:
+        text:
+
+clear_history:
+  name: Rensa historik
+  description: Rensar historiken för ett barn, eller båda om inget anges.
+  fields:
+    child_id:
+      name: Barn
+      default: all
+      selector:
+        text:
+
+add_weekly_task:
+  name: Lägg till veckokrav
+  description: Lägger till ett krav för veckopengen (gäller alla barn).
+  fields:
+    title:
+      name: Namn
+      required: true
+      example: Borstat tänderna varje kväll
+      selector:
+        text:
+    icon:
+      name: Ikon
+      selector:
+        icon:
+
+update_weekly_task:
+  name: Ändra veckokrav
+  description: Byter namn och/eller ikon på ett krav för veckopengen.
+  fields:
+    task_id:
+      name: Veckokrav-ID
+      required: true
+      example: gjort_laxan
+      selector:
+        text:
+    title:
+      name: Nytt namn
+      selector:
+        text:
+    icon:
+      name: Ikon
+      selector:
+        icon:
+
+delete_weekly_task:
+  name: Ta bort veckokrav
+  description: Tar bort ett krav för veckopengen. Det måste finnas minst ett kvar.
+  fields:
+    task_id:
+      name: Veckokrav-ID
+      required: true
+      selector:
+        text:
+
+add_category:
+  name: Lägg till kategori
+  description: Skapar en ny kategori för sysslor.
+  fields:
+    name:
+      name: Namn
+      required: true
+      example: Läxor & skola
+      selector:
+        text:
+    icon:
+      name: Ikon
+      selector:
+        icon:
+
+update_category:
+  name: Ändra kategori
+  description: Byter namn och/eller ikon på en kategori.
+  fields:
+    category_id:
+      name: Kategori-ID
+      required: true
+      example: kok
+      selector:
+        text:
+    name:
+      name: Nytt namn
+      selector:
+        text:
+    icon:
+      name: Ikon
+      selector:
+        icon:
+
+delete_category:
+  name: Ta bort kategori
+  description: Tar bort en kategori OCH alla sysslor i den. Det måste finnas minst en kategori kvar.
+  fields:
+    category_id:
+      name: Kategori-ID
+      required: true
+      selector:
+        text:

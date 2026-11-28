@@ -1,0 +1,44 @@
+# En komplett dashboard för Barnens Sysslor.
+#
+# 1. Inställningar → Dashboards → Lägg till dashboard → "Ny dashboard från grunden" → öppna den.
+# 2. Penna (Redigera) → ⋮ uppe till höger → "Rå konfigurationsredigerare".
+# 3. Markera ALLT som står där, ta bort det och klistra in hela den här filen. Spara.
+views:
+  - title: Barnens Sparbössa
+    path: barn
+    icon: mdi:piggy-bank
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: custom:barnens-sysslor-card
+            mode: kids
+          - type: custom:barnens-sysslor-card
+            mode: goal
+          - type: heading
+            heading: Veckopeng
+            icon: mdi:star-circle
+          - type: custom:barnens-sysslor-card
+            mode: weekly
+          - type: heading
+            heading: Senaste historik
+            icon: mdi:history
+          - type: custom:barnens-sysslor-card
+            mode: history
+            history_rows: 6
+      - type: grid
+        cards:
+          - type: heading
+            heading: Välj kategori
+            icon: mdi:format-list-checks
+          - type: custom:barnens-sysslor-card
+            mode: categories
+          - type: custom:barnens-sysslor-card
+            mode: chores
+      - type: grid
+        cards:
+          - type: custom:barnens-sysslor-card
+            mode: admin
+            relock_seconds: 180   # autolås efter 3 min utan aktivitet
+            parent_timeout: 120   # ångra-läget stängs av efter 2 min
