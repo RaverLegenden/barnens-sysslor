@@ -7,7 +7,7 @@ STORAGE_VERSION = 1
 SIGNAL_UPDATE = f"{DOMAIN}_update"
 SIGNAL_CHILDREN_CHANGED = f"{DOMAIN}_children_changed"
 
-VERSION = "3.2.1"
+VERSION = "3.3.1"
 CARD_FILE = "barnens-sysslor-card.js"
 LOCAL_CARD_URL = f"/local/{DOMAIN}/{CARD_FILE}"
 

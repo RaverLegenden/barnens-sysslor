@@ -13,7 +13,7 @@
  *
  * Valt barn, vald kategori och ångra-läge delas mellan alla kort på samma skärm.
  */
-const VERSION = "3.2.1";
+const VERSION = "3.3.1";
 const DOMAIN = "barnens_sysslor";
 
 // ---------------------------------------------------------------------------
@@ -44,8 +44,28 @@ setInterval(() => {
   _parentWasOn = on;
 }, 1000);
 
+// Sparbössorna letas fram en gång per hass-uppdatering och delas av alla kort
+let _kidsCache = { states: null, kids: [] };
+const kidsOf = (states) => {
+  if (!states) return [];
+  if (_kidsCache.states !== states) {
+    const kids = [];
+    for (const id in states) {
+      if (id.startsWith("sensor.")) {
+        const a = states[id].attributes;
+        if (a.child_id && a.chores) kids.push(states[id]);
+      }
+    }
+    kids.sort((a, b) => (a.attributes.child_order ?? 0) - (b.attributes.child_order ?? 0));
+    _kidsCache = { states, kids };
+  }
+  return _kidsCache.kids;
+};
+
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Autolåsets nedräkning: hela minuter tills de sista 30 sekunderna (färre omritningar på surfplattor)
+const lockText = (sec) => (sec > 30 ? `${Math.ceil(sec / 60)} min` : `0:${String(Math.max(0, sec)).padStart(2, "0")}`);
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec % 60)).padStart(2, "0")}`;
 const rgba = (hex, a) => {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
@@ -147,6 +167,7 @@ const BASE_CSS = `
   .iconin { display: flex; gap: 8px; align-items: center; }
   .iconin .ico { width: 42px; height: 42px; }
   .icons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pickbtn { flex: none; height: 42px; padding: 0 14px; font-size: 13px; }
   .icons button {
     width: 36px; height: 36px; padding: 0; border-radius: 50%; --mdc-icon-size: 20px;
     background: rgba(var(--rgb-primary-text-color, 255,255,255), .08); color: var(--primary-text-color);
@@ -275,7 +296,14 @@ class BarnensSysslorCard extends HTMLElement {
   }
 
   set hass(hass) {
+    // Home Assistant skickar ett nytt hass-objekt varje gång NÅGON entitet ändras (elmätare m.m.).
+    // Om ingen sparbössa ändrats behåller HA samma state-objekt – då finns inget att göra.
+    const kids = kidsOf(hass.states);
+    const unchanged = this._sig !== null && this._lastKids && kids.length === this._lastKids.length
+      && kids.every((k, i) => k === this._lastKids[i]);
     this._hass = hass;
+    if (unchanged) return;
+    this._lastKids = kids;
     const sig = this._signature();
     if (sig !== this._sig) {
       this._sig = sig;
@@ -285,11 +313,7 @@ class BarnensSysslorCard extends HTMLElement {
 
   // ---------- gemensamt ----------
   get mode() { return this._config.mode; }
-  get allKids() {
-    return Object.values(this._hass?.states || {})
-      .filter((e) => e.entity_id.startsWith("sensor.") && e.attributes.child_id && e.attributes.chores)
-      .sort((a, b) => (a.attributes.child_order ?? 0) - (b.attributes.child_order ?? 0));
-  }
+  get allKids() { return kidsOf(this._hass?.states); }
   get sensor() {
     const kids = this.allKids;
     const want = this._config.child || UI.child;
@@ -330,8 +354,8 @@ class BarnensSysslorCard extends HTMLElement {
       case "goal": return JSON.stringify([this.childId, this.sensor?.state, a.goal_name, a.goal_target, a.child_name, a.child_icon]);
       case "history": return JSON.stringify([this.childId, a.history]);
       case "admin": return this.locked ? "locked" : JSON.stringify([
-        this.parentMode, this.chores, a.categories, a.weekly_task_names, a.weekly_task_icons, this._tab, this._filter, this._catEdit?.id, this._editing, this._confirmDel, this._msg, this._confirmClear,
-        this._confirmRemoveKid, kidsSig(),
+        this.parentMode, this.chores, a.categories, a.weekly_task_names, a.weekly_task_icons, this._tab, this._filter, this._catEdit?.id, this._openPicker, this._editing, this._confirmDel, this._msg, this._confirmClear,
+        this._confirmRemoveKid, ["kids", "money"].includes(this._tab) ? kidsSig() : null,
       ]);
       default: return JSON.stringify([this.childId, this.category, this.parentMode, a.completed_today, a.chores, [...this._pending]]);
     }
@@ -517,13 +541,17 @@ class BarnensSysslorCard extends HTMLElement {
     if (this._wasUnlocked && this.locked) { this._lockNow(); return; }
     const t = this.shadowRoot.getElementById("relock");
     if (t) {
-      const left = this.relockLeft;
-      t.lastChild.textContent = mmss(left);
-      t.classList.toggle("low", left <= 30);
+      const left = this.relockLeft, text = lockText(left);
+      // Rör bara DOM:en när texten faktiskt ändras
+      if (t.lastChild.textContent !== text) t.lastChild.textContent = text;
+      if (t.classList.contains("low") !== left <= 30) t.classList.toggle("low", left <= 30);
     }
     const p = this.shadowRoot.getElementById("parentleft");
     const pl = this.parentLeft;
-    if (p && pl != null) p.textContent = ` · stängs av om ${mmss(pl)}`;
+    if (p && pl != null) {
+      const text = ` · stängs av om ${mmss(pl)}`;
+      if (p.textContent !== text) p.textContent = text;
+    }
   }
   _lockNow() {
     this._wasUnlocked = false;
@@ -581,7 +609,7 @@ class BarnensSysslorCard extends HTMLElement {
       <div class="card" id="admincard">
         <div class="lockbar">
           <div class="lt"><ha-icon icon="mdi:shield-account"></ha-icon>Föräldrakontroll</div>
-          <span class="timer ${this.relockLeft <= 30 ? "low" : ""}" id="relock" title="Låses efter ${Math.round(this._config.relock_seconds / 60)} min utan aktivitet"><ha-icon icon="mdi:timer-outline"></ha-icon>${mmss(this.relockLeft)}</span>
+          <span class="timer ${this.relockLeft <= 30 ? "low" : ""}" id="relock" title="Låses efter ${Math.round(this._config.relock_seconds / 60)} min utan aktivitet"><ha-icon icon="mdi:timer-outline"></ha-icon>${lockText(this.relockLeft)}</span>
           <button class="lockbtn" data-act="lock"><ha-icon icon="mdi:lock"></ha-icon>Lås</button>
         </div>
         <div class="row parent ${pOn ? "on" : ""}" id="parent" style="margin-bottom:10px">
@@ -636,10 +664,13 @@ class BarnensSysslorCard extends HTMLElement {
   }
   _iconPicker(prefix, obj) {
     const cur = this._effectiveIcon(obj);
+    const open = this._openPicker === prefix;
+    // Rutnätet med ikoner ritas bara när det är utfällt – det håller kortet lätt på surfplattor
     return `<label>Ikon – välj en, eller skriv ett mdi-namn</label>
       <div class="iconin"><div class="ico"><ha-icon data-preview="${prefix}" icon="${esc(cur)}"></ha-icon></div>
-        <input data-${prefix}="icon" placeholder="Automatisk: ${esc(cur)}" value="${esc(obj.icon || "")}"></div>
-      <div class="icons">${ICON_SUGGESTIONS.map((i) => `<button data-pick="${prefix}" data-icon="${i}" class="${i === cur ? "on" : ""}"><ha-icon icon="${i}"></ha-icon></button>`).join("")}</div>`;
+        <input data-${prefix}="icon" placeholder="Automatisk: ${esc(cur)}" value="${esc(obj.icon || "")}">
+        <button class="sec pickbtn" data-toggleicons="${prefix}">${open ? "Klar" : "Välj ikon"}</button></div>
+      ${open ? `<div class="icons">${ICON_SUGGESTIONS.map((i) => `<button data-pick="${prefix}" data-icon="${i}" class="${i === cur ? "on" : ""}"><ha-icon icon="${i}"></ha-icon></button>`).join("")}</div>` : ""}`;
   }
   _msgHtml() { return this._msg ? `<div class="msg ${this._msg.ok ? "ok" : "err"}">${esc(this._msg.text)}</div>` : ""; }
 
@@ -737,6 +768,10 @@ class BarnensSysslorCard extends HTMLElement {
       if (inp) inp.placeholder = `Automatisk: ${cur}`;
       root.querySelectorAll(`[data-pick="${prefix}"]`).forEach((b) => b.classList.toggle("on", b.dataset.icon === cur));
     };
+    root.querySelector(`[data-toggleicons="${prefix}"]`)?.addEventListener("click", () => {
+      this._openPicker = this._openPicker === prefix ? null : prefix;
+      this._rerender();
+    });
     root.querySelectorAll(`[data-pick="${prefix}"]`).forEach((b) => b.addEventListener("click", () => {
       obj.icon = b.dataset.icon;
       const inp = root.querySelector(`input[data-${prefix}="icon"]`);
